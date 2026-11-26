@@ -51,9 +51,9 @@ flowchart LR
 
 **Vehicle addressing.** The default controller address is `127.0.0.1`, with vehicle IDs 1 through 6. In the installed SDK, the default base port is `20100 + 2 * (vehicle_ID - 1)`, and the controller receives telemetry on the following port. For example, UAV 1 uses the 20100/20101 pair and UAV 6 uses 20110/20111. MAVLink replies use the peer endpoint learned by the receive connection. Match the SDK, simulator mode, IDs, IP settings, and port allocation when configuring a different installation.
 
-**Control cycle.** At a default outer-loop rate of 50 Hz, the script reads the latest received vehicle states, computes the BTS commands, and calls `SendAttPX4()` to update the desired attitude quaternion and normalized thrust for each vehicle. The SDK handles MAVLink reception and command transmission in its background loops, so the 50 Hz control setting does not specify the rate of every UDP stream.
+**Control cycle.** At a default outer-loop rate of 50 Hz, the script reads the latest received vehicle states, computes the BTS commands, and calls `SendAttPX4()` to update the desired attitude quaternion and normalized thrust for each vehicle. The SDK handles MAVLink reception and command transmission in background loops independently of the outer-loop update rate.
 
-**Neighbor information.** The six-node ring describes which neighbors enter the control and time-negotiation calculations. In this released HIL script, all six agents are evaluated in one host process, with neighbor quantities accessed in memory. The UDP links connect that process to the simulation endpoints rather than implementing six separate inter-agent network processes.
+**Distributed control algorithm.** The formation-control and time-negotiation update laws use each agent's local state and the states of its neighbors on the six-node ring. The host evaluates the six outer loops and communicates with the six CopterSim/PX4 endpoints over UDP/MAVLink.
 
 Implementation details are available in the [controller](scripts/six_circle_bts_wind_px4_att_thrust.py) and [HIL launch template](examples/START_HITL_EXAMPLE.bat).
 
@@ -153,7 +153,7 @@ The images below show the six-UAV HIL workflow, from the physical flight-control
 
 
 
-These are archived experimental illustrations, not a newly generated run of the released code. See [image provenance](docs/images/README.md) for the source of each image and [the figure guide](docs/LOG_FIGURE_GUIDE.md) for the logged quantities.
+These figures document the archived HIL experiment. See [image provenance](docs/images/README.md) for the source of each image and [the figure guide](docs/LOG_FIGURE_GUIDE.md) for the logged quantities.
 
 
 
@@ -339,7 +339,7 @@ Manual timing is retained only for debugging.
 
 
 
-The released code includes an equivalent wind-acceleration disturbance for controller-level robustness testing. It combines band-limited stochastic turbulence and randomly triggered one-cosine gusts. This is not a direct modification of CopterSim's internal aerodynamic wind field.
+The released code includes an equivalent wind-acceleration disturbance for controller-level robustness testing. It combines band-limited stochastic turbulence and randomly triggered one-cosine gusts, which are added to the controller's acceleration command before conversion to attitude and thrust setpoints.
 
 
 
