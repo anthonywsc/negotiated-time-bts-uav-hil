@@ -373,7 +373,7 @@ def time_consensus_gain(times, args):
     p = (psi + 1.0) / 2.0
     q = (xi + 1.0) / 2.0
     alpha = (2.0 ** psi) * ((N_UAV * (N_UAV - 1.0)) ** (-p))
-    beta = ((2.0 / N_UAV) ** xi) * ((N_UAV - 1.0) ** (-q))
+    beta = (2.0 ** xi) * ((N_UAV * (N_UAV - 1)) ** (-xi))
     denom = max(sum(times), 1e-6)
     k_min = (1.0 / (alpha * (1.0 - p)) + 1.0 / (beta * (q - 1.0))) * N_UAV / denom
     return args.time_k_safety * k_min, k_min
